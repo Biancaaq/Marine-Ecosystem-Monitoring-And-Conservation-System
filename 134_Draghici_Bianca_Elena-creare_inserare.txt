@@ -1,0 +1,794 @@
+-- EX 10
+CREATE SEQUENCE secv_id_specie START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE secv_id_habitat START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE secv_id_zona_protejata START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE secv_id_activ_umana START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE secv_id_expeditie START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE secv_id_cercetator START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE secv_id_echipament START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE secv_id_calib_echipament START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE secv_id_param_mediu START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE secv_id_organizatie START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE secv_id_incident_poluare START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+CREATE SEQUENCE secv_id_interventie START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
+
+--EX 11
+-- TABEL SPECIE
+CREATE TABLE SPECIE (
+    id_specie INT DEFAULT secv_id_specie.nextval PRIMARY KEY,
+    nume_stiintific VARCHAR2(100) NOT NULL, nume_comun VARCHAR2(50),
+    regn VARCHAR2(30) NOT NULL,
+    categorie_protectie VARCHAR2(20) NOT NULL CHECK (categorie_protectie IN ('neprotejat', 'vulnerabil', 'periclitat', 'critic periclitat')),
+    descriere VARCHAR2(100) NOT NULL);
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere)
+VALUES ('Delphinus delphis', 'Delfin comun', 'Animalia', 'neprotejat',
+        'Mamifer acvatic, cu o medie de viata de 20-30 de ani');
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere)
+VALUES ('Latimeria menadoensis', 'Celacant indonezian', 'Animalia', 'vulnerabil',
+        'Peste fosil viu, cu solzi maro');
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere)
+VALUES ('Carcharodon carcharias', 'Rechinul alb', 'Animalia', 'periclitat',
+        'Pradator de varf ce joaca un rol important in ecosistemele marine');
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere)
+VALUES ('Acropora cervicornis', 'Coralul staghorn', 'Animalia', 'critic periclitat',
+        'Specie de coral cu forma ramificata');
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere)
+VALUES ('Macrocystis pyrifera', 'Alga gigant Kelp', 'Plantae', 'neprotejat',
+        'Alga marina uriasa ce ofea habitat unui numar mare de specii marine');
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere)
+VALUES ('Echinaster sepositus', 'Steaua de mare rosie', 'Animalia', 'neprotejat',
+        'Traieste pe fundul marin, mentinand echilibrul ecosistemului');
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere)
+VALUES ('Tursiops truncatus', 'Delfinul cu bot gros', 'Animalia', 'neprotejat',
+        'Mamifer marin inteligent si sociabil');
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere)
+VALUES ('Macrocheira kaempferi', 'Crabul paianjen japonez', 'Animal', 'neprotejat',
+        'Cel mai mare crab din lume');
+
+
+-- TABEL ZONA_PROTEJATA
+CREATE TABLE ZONA_PROTEJATA (
+  id_zona INT DEFAULT secv_id_zona_protejata.NEXTVAL PRIMARY KEY,
+  nume VARCHAR2(100) NOT NULL,
+  tip VARCHAR2(30) NOT NULL,
+  suprafata_kmp DECIMAL(8,2) NOT NULL,
+  tara VARCHAR2(50) NOT NULL);
+
+INSERT INTO ZONA_PROTEJATA (nume, tip, suprafata_kmp, tara)
+VALUES ('Parcul Marin Egeea', 'parc marin', 1800.60, 'Grecia');
+
+INSERT INTO ZONA_PROTEJATA (nume, tip, suprafata_kmp, tara)
+VALUES ('Rezervatia Naturala Sulawesi', 'rezervatie naturala', 2537.90, 'Indonezia');
+
+INSERT INTO ZONA_PROTEJATA (nume, tip, suprafata_kmp, tara)
+VALUES ('Parcul Marin Coasta Sudica', 'parc marin', 2700.00, 'Australia');
+
+INSERT INTO ZONA_PROTEJATA (nume, tip, suprafata_kmp, tara)
+VALUES ('Delta Dunarii', 'rezervatie naturala', 5800.00, 'Romania');
+
+INSERT INTO ZONA_PROTEJATA (nume, tip, suprafata_kmp, tara)
+VALUES ('Zona de Conservare Pacific', 'parc marin', 3700.00, 'SUA');
+
+INSERT INTO ZONA_PROTEJATA (nume, tip, suprafata_kmp, tara)
+VALUES ('Rezervatia Naturala Mediterana', 'rezervatie naturala', 4200.35, 'Italia');
+
+INSERT INTO ZONA_PROTEJATA (nume, tip, suprafata_kmp, tara)
+VALUES ('Sanctuarul Marin Baleare', 'parc marin', 4700.00, 'Spania');
+
+INSERT INTO ZONA_PROTEJATA (nume, tip, suprafata_kmp, tara)
+VALUES ('Rezervatia Naturala Honshu', 'rezervatie naturala', 5200.00, 'Japonia');
+
+
+-- TABEL HABITAT
+CREATE TABLE  HABITAT (
+    id_habitat INT DEFAULT secv_id_habitat.nextval PRIMARY KEY,
+    nume VARCHAR2(50) NOT NULL, tip VARCHAR2(30) NOT NULL,
+    adancime_medie DECIMAL(5,2), id_zona INT,
+    FOREIGN KEY (id_zona) REFERENCES ZONA_PROTEJATA(id_zona));
+
+INSERT INTO HABITAT (nume, tip, adancime_medie, id_zona)
+VALUES ('Grota Celacantului', 'pestera', 150.00, 2);
+
+INSERT INTO HABITAT (nume, tip, adancime_medie, id_zona)
+VALUES ('Reciful Salinda', 'recif', 25.00, 3);
+
+INSERT INTO HABITAT (nume, tip, adancime_medie, id_zona)
+VALUES ('Laguna Coralilor', 'laguna', 12.00, 5);
+
+INSERT INTO HABITAT (nume, tip, adancime_medie, id_zona)
+VALUES ('Padurea de Alge', 'padure de alge', 20.00, 4);
+
+INSERT INTO HABITAT (nume, tip, adancime_medie, id_zona)
+VALUES ('Platoul Stelei de Mare Rosii', 'fund marin', 28.00, 6);
+
+INSERT INTO HABITAT (nume, tip, adancime_medie, id_zona)
+VALUES ('Sanctuarul Delfinului cu Bot Gros', 'ape deschise', 30.00, 7);
+
+INSERT INTO HABITAT (nume, tip, adancime_medie, id_zona)
+VALUES ('Adancurile Crabului Paianjen Japonez', 'ape adanci', 130.00, 8);
+
+INSERT INTO HABITAT (nume, tip, adancime_medie, id_zona)
+VALUES ('Canion subacvativ', 'abis', 250.70, 1);
+
+
+-- TABEL ACTIVITATE_UMANA
+CREATE TABLE ACTIVITATE_UMANA (
+    id_activitate INT DEFAULT secv_id_activ_umana.nextval PRIMARY KEY,
+    nume VARCHAR2(100) NOT NULL,
+    tip VARCHAR(30) NOT NULL CHECK (tip IN ('pescuit', 'constructii', 'turism', 'transport naval')),
+    descriere VARCHAR(100));
+
+INSERT INTO ACTIVITATE_UMANA (nume, tip, descriere)
+VALUES ('Excursii cu barca', 'turism', 'Activitate ce poate tulbura speciile marine din zonele protejate');
+
+INSERT INTO ACTIVITATE_UMANA (nume, tip, descriere)
+VALUES ('Snorkeling', 'turism', 'Scufundari in zonele protejate ce pun in pericol flora marina');
+
+INSERT INTO ACTIVITATE_UMANA (nume, tip, descriere)
+VALUES ('Pescuit industrial', 'pescuit', 'Pescuire la scara larga ce poate duce la extinctia speciilor protejate');
+
+INSERT INTO ACTIVITATE_UMANA (nume, tip, descriere)
+VALUES ('Pescuit', 'pescuit', 'Pescuit traditional');
+
+INSERT INTO ACTIVITATE_UMANA (nume, tip, descriere)
+VALUES ('Navigatie comerciala', 'transport naval', 'Transport de marfa ce poate duce la coliziunea ca specii marine mari');
+
+INSERT INTO ACTIVITATE_UMANA (nume, tip, descriere)
+VALUES ('Jetskiing', 'turism', 'Activitate ce poate afecta comunicarea si orientarea animalelor marine prin poluare fonica');
+
+INSERT INTO ACTIVITATE_UMANA (nume, tip, descriere)
+VALUES ('Constructie de porturi', 'constructii', 'Construirea unui port nou pe o coasta');
+
+INSERT INTO ACTIVITATE_UMANA (nume, tip, descriere)
+VALUES ('Constructia de platforme petroliere', 'constructii', 'Constructia unei platforme noi de extragere a petrolului');
+
+INSERT INTO ACTIVITATE_UMANA (nume, tip, descriere)
+VALUES ('Croaziere', 'turism', 'Nave de mari dimensiuni ce prezinta riscuri uriase in zonele protejate');
+
+INSERT INTO ACTIVITATE_UMANA (nume, tip, descriere)
+VALUES ('Exploatarea miniera', 'constructii', 'Presupune extractia mineralelor ce se afla pe fundul oceanului');
+
+
+-- TABEL AFECTEAZA
+CREATE TABLE AFECTEAZA (
+    id_activitate INT,
+    id_zona INT,
+    PRIMARY KEY (id_activitate, id_zona),
+    impact VARCHAR2(20) NOT NULL CHECK (impact IN ('redus', 'mediu', 'mare')),
+    data DATE DEFAULT SYSDATE,
+    descriere_impact VARCHAR2(100),
+    FOREIGN KEY (id_activitate) REFERENCES ACTIVITATE_UMANA(id_activitate),
+    FOREIGN KEY (id_zona) REFERENCES ZONA_PROTEJATA(id_zona));
+
+INSERT INTO AFECTEAZA (id_activitate, id_zona, impact, data, descriere_impact)
+VALUES (1, 1, 'mediu', TO_DATE('12-04-2024', 'DD-MM-YYYY'), 'Poluare fonica si aruncare de deseuri');
+
+INSERT INTO AFECTEAZA (id_activitate, id_zona, impact, data, descriere_impact)
+VALUES (1, 2, 'mediu', TO_DATE('01-06-2024', 'DD-MM-YYYY'), 'Zgomotul barcilor afecteaza speciile de pesti');
+
+INSERT INTO AFECTEAZA (id_activitate, id_zona, impact, data, descriere_impact)
+VALUES (3, 7, 'mare', TO_DATE('20-08-2023', 'DD-MM-YYYY'), 'A redus major populatia pestilor');
+
+INSERT INTO AFECTEAZA (id_activitate, id_zona, impact, data, descriere_impact)
+VALUES (6, 1, 'redus', TO_DATE('14-09-2024', 'DD-MM-YYYY'), 'Poluare fonica redusa');
+
+INSERT INTO AFECTEAZA (id_activitate, id_zona, impact, data, descriere_impact)
+VALUES (4, 4, 'redus', TO_DATE('10-07-2024', 'DD-MM-YYYY'), 'Pescuitul localnicilor. Nu are un impact devastator.');
+
+INSERT INTO AFECTEAZA (id_activitate, id_zona, impact, data, descriere_impact)
+VALUES (5, 7, 'mare', TO_DATE('10-01-2025', 'DD-MM-YYYY'), 'Deversare de deseuri in canittati mari, de la navele industriale');
+
+INSERT INTO AFECTEAZA (id_activitate, id_zona, impact, data, descriere_impact)
+VALUES (6, 6, 'redus', TO_DATE('15-01-2024', 'DD-MM-YYYY'), 'Poluare fonica si coliziuni cu delfinii');
+
+INSERT INTO AFECTEAZA (id_activitate, id_zona, impact, data, descriere_impact)
+VALUES (7, 3, 'mare', TO_DATE('22-11-2024', 'DD-MM-YYYY'), 'Prin crearea unui port ilegal, fara autorizatie, un habitat marin a fost distrus');
+
+INSERT INTO AFECTEAZA (id_activitate, id_zona, impact, data, descriere_impact)
+VALUES (8, 1, 'mare', TO_DATE('05-05-2024', 'DD-MM-YYYY'), 'Fluxul curentilor marini a fost modificat si apa din zona a fost contaminata cu substante toxice');
+
+INSERT INTO AFECTEAZA (id_activitate, id_zona, impact, data, descriere_impact)
+VALUES (9, 8, 'mediu', TO_DATE('10-02-2025', 'DD-MM-YYYY'), 'O cantitate considerabila de deseuri menajere a fost deversata in rezervatie');
+
+INSERT INTO AFECTEAZA (id_activitate, id_zona, impact, data, descriere_impact)
+VALUES (4, 8, 'redus', TO_DATE('23-04-2025', 'DD-MM-YYYY'), 'Locuitorii zonei pescuiesc des, dar cu masura; fauna marina nu este afectata considerabil');
+
+
+-- TABEL EXPEDITIE
+CREATE TABLE EXPEDITIE (
+    id_expeditie INT DEFAULT secv_id_expeditie.nextval PRIMARY KEY,
+    denumire VARCHAR2(100) NOT NULL,
+    scop VARCHAR2(70));
+
+INSERT INTO EXPEDITIE (denumire, scop)
+VALUES ('Delta2023', 'Monitorizarea biodiversitatii');
+
+INSERT INTO EXPEDITIE (denumire, scop)
+VALUES ('Cercetare Coral Staghorn', 'Cercetarea recifelor degradate');
+
+INSERT INTO EXPEDITIE (denumire, scop)
+VALUES ('Delus21', 'Documentarea populatiei de delfini cu bot gros');
+
+INSERT INTO EXPEDITIE (denumire, scop)
+VALUES ('Algis', 'Preluarea si analizarea mostrelor de alge gigant');
+
+INSERT INTO EXPEDITIE (denumire, scop)
+VALUES ('Testare echipamente', 'Verificarea functionalitatii exhipamentelor noi');
+
+INSERT INTO EXPEDITIE (denumire, scop)
+VALUES ('DervisXY8', 'Maparea fundului marin');
+
+INSERT INTO EXPEDITIE (denumire, scop)
+VALUES ('H2O', 'Masurarea periodica a parametrilor de mediu din apa');
+
+INSERT INTO EXPEDITIE (denumire, scop)
+VALUES ('Hagana17', 'Observarea comportamentului crabului paianjen');
+
+INSERT INTO EXPEDITIE (denumire, scop)
+VALUES ('ReefSafe', 'Colectarea de mostre de corali pentru verificarea periodica');
+
+INSERT INTO EXPEDITIE (denumire, scop)
+VALUES ('ColtAlb', 'Documentarea comportamentului rechinilori albi');
+
+
+-- TABEL OBSERVA
+CREATE TABLE OBSERVA (
+    id_specie INT,
+    id_habitat INT,
+    id_expeditie INT,
+    PRIMARY KEY (id_specie, id_habitat, id_expeditie),
+    numar_observatii INT CHECK (numar_observatii >= 0),
+    comentarii VARCHAR2(70),
+    data DATE DEFAULT SYSDATE,
+    FOREIGN KEY (id_specie) REFERENCES SPECIE(id_specie),
+    FOREIGN KEY (id_habitat) REFERENCES HABITAT(id_habitat),
+    FOREIGN KEY (id_expeditie) REFERENCES EXPEDITIE(id_expeditie));
+
+INSERT INTO OBSERVA (id_specie, id_habitat, id_expeditie, numar_observatii, comentarii)
+VALUES (1, 2, 7, 8, 'Grup larg, cei mai activi activi dimineata');
+
+INSERT INTO OBSERVA (id_specie, id_habitat, id_expeditie, numar_observatii, comentarii)
+VALUES (2, 1, 1, 3, 'Indivizi solitari, inoata la adancime mare');
+
+INSERT INTO OBSERVA (id_specie, id_habitat, id_expeditie, numar_observatii, comentarii)
+VALUES (3, 8, 10, 5, 'Inoata grupati, au prezentat comportament de vanatoare activ');
+
+INSERT INTO OBSERVA (id_specie, id_habitat, id_expeditie, numar_observatii, comentarii)
+VALUES (4, 3, 2, 2, 'Semne de albire pe anumite structuri');
+
+INSERT INTO OBSERVA (id_specie, id_habitat, id_expeditie, numar_observatii, comentarii)
+VALUES (5, 4, 4, 9, 'O multitudine de pesti le folosesc drept ascunzatoare');
+
+INSERT INTO OBSERVA (id_specie, id_habitat, id_expeditie, numar_observatii, comentarii)
+VALUES (6, 5, 6, 6, 'Hranire activa din organisme mici');
+
+INSERT INTO OBSERVA (id_specie, id_habitat, id_expeditie, numar_observatii, comentarii)
+VALUES (7, 6, 3, 4, 'Grup de 8 indivizi, prezinta interactiuni sociale intense');
+
+INSERT INTO OBSERVA (id_specie, id_habitat, id_expeditie, numar_observatii, comentarii)
+VALUES (8, 7, 8, 3, 'Adopta un comportament defensiv in prezenta altor specii');
+
+INSERT INTO OBSERVA (id_specie, id_habitat, id_expeditie, numar_observatii, comentarii)
+VALUES (4, 3, 9, 7, 'Pestii mici folosesc coralul drept adapost');
+
+INSERT INTO OBSERVA (id_specie, id_habitat, id_expeditie, numar_observatii, comentarii)
+VALUES (5, 4, 7, 1, 'Miscarea algelor e influentata de curentii marini');
+
+INSERT INTO OBSERVA (id_specie, id_habitat, id_expeditie, numar_observatii, comentarii)
+VALUES (1, 2, 9, 2, 'Prezinta interes si comportament jucaus');
+
+INSERT INTO OBSERVA (id_specie, id_habitat, id_expeditie, numar_observatii, comentarii)
+VALUES (8, 7, 6, 5, 'Exemplar urias, cu lungimea picioarelor de aproximativ 340cm');
+
+
+-- TABEL ORGANIZATIE
+CREATE TABLE ORGANIZATIE (
+    id_organizatie INT DEFAULT secv_id_organizatie.nextval PRIMARY KEY,
+    nume VARCHAR2(100) NOT NULL,
+    tip VARCHAR2(50) NOT NULL CHECK (tip IN ('ONG', 'Institutie publica', 'Institut de cercetare')),
+    tara VARCHAR2(100));
+
+INSERT INTO ORGANIZATIE (nume, tip, tara)
+VALUES ('Green Earth Foundation', 'ONG', 'Romania');
+
+INSERT INTO ORGANIZATIE (nume, tip, tara)
+VALUES ('Institutul National de Cercetare Marina', 'Institut de cercetare', 'Romania');
+
+INSERT INTO ORGANIZATIE (nume, tip, tara)
+VALUES ('Agentia Europeana de Mediu', 'Institutie publica', 'Danemarca');
+
+INSERT INTO ORGANIZATIE (nume, tip, tara)
+VALUES ('Wildlife Conservation Society', 'ONG', 'SUA');
+
+INSERT INTO ORGANIZATIE (nume, tip, tara)
+VALUES ('Institutul Polar Norvegian', 'Institut de cercetare', 'Norvegia');
+
+INSERT INTO ORGANIZATIE (nume, tip, tara)
+VALUES ('Ministerul Mediului si Schimbarilor Climatice', 'Institutie publica', 'Romania');
+
+
+-- TABEL COLABOREAZA
+CREATE TABLE COLABOREAZA (
+    id_organizatie INT,
+    id_expeditie INT,
+    PRIMARY KEY (id_organizatie, id_expeditie),
+    rol VARCHAR2(100) NOT NULL,
+    FOREIGN KEY (id_organizatie) REFERENCES ORGANIZATIE(id_organizatie),
+    FOREIGN KEY (id_expeditie) REFERENCES EXPEDITIE(id_expeditie));
+
+INSERT INTO COLABOREAZA (id_organizatie, id_expeditie, rol)
+VALUES (1, 1, 'Resursa umana');
+
+INSERT INTO COLABOREAZA (id_organizatie, id_expeditie, rol)
+VALUES (3, 7, 'Finantare echipamente de ultima tehnoligie');
+
+INSERT INTO COLABOREAZA (id_organizatie, id_expeditie, rol)
+VALUES (2, 2, 'Resursa umana si sponsorizare echipamente');
+
+INSERT INTO COLABOREAZA (id_organizatie, id_expeditie, rol)
+VALUES (2, 9, 'Sponsorizare echipament');
+
+INSERT INTO COLABOREAZA (id_organizatie, id_expeditie, rol)
+VALUES (2, 4, 'Resursa umana');
+
+INSERT INTO COLABOREAZA (id_organizatie, id_expeditie, rol)
+VALUES (4, 1, 'Finantare echipamente de monitorizare');
+
+INSERT INTO COLABOREAZA (id_organizatie, id_expeditie, rol)
+VALUES (4, 8, 'Resursa umana');
+
+INSERT INTO COLABOREAZA (id_organizatie, id_expeditie, rol)
+VALUES (4, 10, 'Resursa umana');
+
+INSERT INTO COLABOREAZA (id_organizatie, id_expeditie, rol)
+VALUES (5, 6, 'Finantare echipament de cartografie');
+
+INSERT INTO COLABOREAZA (id_organizatie, id_expeditie, rol)
+VALUES (6, 7, 'Finantare echipamente de masurare a parametrilor de mediu');
+
+INSERT INTO COLABOREAZA (id_organizatie, id_expeditie, rol)
+VALUES (3, 3, 'Resursa umana');
+
+INSERT INTO COLABOREAZA (id_organizatie, id_expeditie, rol)
+VALUES (3, 6, 'Sponsorizare');
+
+
+-- TABEL PARAMETRU_MEDIU
+CREATE TABLE PARAMETRU_MEDIU (
+    id_parametru INT DEFAULT secv_id_param_mediu.nextval PRIMARY KEY,
+    tip VARCHAR2(50) NOT NULL CHECK (tip IN ('pH', 'temperatura', 'salinitate', 'presiune', 'oxigen')),
+    descriere VARCHAR2(100));
+
+INSERT INTO PARAMETRU_MEDIU (tip, descriere)
+VALUES ('pH', 'Aciditatea apei, valori intre 0 - 14');
+
+INSERT INTO PARAMETRU_MEDIU (tip, descriere)
+VALUES ('temperatura', 'Temperatura apei (in grade Celsius)');
+
+INSERT INTO PARAMETRU_MEDIU (tip, descriere)
+VALUES ('salinitate', 'Salinitatea apei (PSU)');
+
+INSERT INTO PARAMETRU_MEDIU (tip, descriere)
+VALUES ('presiune', 'Presiunea apei (hPa)');
+
+INSERT INTO PARAMETRU_MEDIU (tip, descriere)
+VALUES ('oxigen', 'Concentratia de oxigen (mg/L)');
+
+
+-- TABEL MASOARA
+CREATE TABLE MASOARA (
+    id_parametru INT,
+    id_expeditie INT,
+    PRIMARY KEY (id_parametru, id_expeditie),
+    valoare DECIMAL(6, 2) NOT NULL,
+    FOREIGN KEY (id_parametru) REFERENCES PARAMETRU_MEDIU(id_parametru),
+    FOREIGN KEY (id_expeditie) REFERENCES EXPEDITIE(id_expeditie));
+
+INSERT INTO MASOARA (id_expeditie, id_parametru, valoare)
+VALUES (5, 2, 7.45);
+
+INSERT INTO MASOARA (id_expeditie, id_parametru, valoare)
+VALUES (5, 1, 10.91);
+
+INSERT INTO MASOARA (id_expeditie, id_parametru, valoare)
+VALUES (5, 4, 1013.76);
+
+INSERT INTO MASOARA (id_expeditie, id_parametru, valoare)
+VALUES (5, 5, 7.2);
+
+INSERT INTO MASOARA (id_expeditie, id_parametru, valoare)
+VALUES (7, 4, 1053.2);
+
+INSERT INTO MASOARA (id_expeditie, id_parametru, valoare)
+VALUES (7, 2, 3.87);
+
+INSERT INTO MASOARA (id_expeditie, id_parametru, valoare)
+VALUES (7, 1, 7.48);
+
+INSERT INTO MASOARA (id_expeditie, id_parametru, valoare)
+VALUES (7, 3, 36.1);
+
+INSERT INTO MASOARA (id_expeditie, id_parametru, valoare)
+VALUES (7, 5, 5.13);
+
+INSERT INTO MASOARA (id_expeditie, id_parametru, valoare)
+VALUES (1, 2, 24.72);
+
+INSERT INTO MASOARA (id_expeditie, id_parametru, valoare)
+VALUES (1, 1, 8.20);
+
+INSERT INTO MASOARA (id_expeditie, id_parametru, valoare)
+VALUES (1, 5, 7.00);
+
+
+-- TABEL ECHIPAMENT
+CREATE TABLE ECHIPAMENT (
+    id_echipament INT DEFAULT secv_id_echipament.nextval PRIMARY KEY,
+    nume VARCHAR2(100) UNIQUE NOT NULL,
+    producator VARCHAR2(50) NOT NULL,
+    an_fabricatie INT);
+
+INSERT INTO ECHIPAMENT (nume, producator, an_fabricatie)
+VALUES ('pH-metru digital HannaI23', 'Hanna Instruments', 2020);
+
+INSERT INTO ECHIPAMENT (nume, producator, an_fabricatie)
+VALUES ('Termometru digital W34', 'TFA', 2019);
+
+INSERT INTO ECHIPAMENT (nume, producator, an_fabricatie)
+VALUES ('Refractometru ATC V56', 'Bosch', 2021);
+
+INSERT INTO ECHIPAMENT (nume, producator, an_fabricatie)
+VALUES ('Barometru digital A102', 'Bosch', 2022);
+
+INSERT INTO ECHIPAMENT (nume, producator, an_fabricatie)
+VALUES ('Sonda de presiune hidrostatica YSI Pro3', 'YSI', 2023);
+
+INSERT INTO ECHIPAMENT (nume, producator, an_fabricatie)
+VALUES ('Senzor optic de oxigen Optek', 'Hanna Instruments', 2018);
+
+INSERT INTO ECHIPAMENT (nume, producator, an_fabricatie)
+VALUES ('Sonda de temperatura SK98', 'TFA', 2021);
+
+INSERT INTO ECHIPAMENT (nume, producator, an_fabricatie)
+VALUES ('Barca Maxi400', 'Open Ocean', 2018);
+
+INSERT INTO ECHIPAMENT (nume, producator, an_fabricatie)
+VALUES ('Costume scufundari Berch300', 'Open Ocean', 2024);
+
+INSERT INTO ECHIPAMENT (nume, producator, an_fabricatie)
+VALUES ('Tuburi de oxigen I20', 'Open Ocean', 2025);
+
+
+-- TABEL UTILIZEAZA
+CREATE TABLE UTILIZEAZA (
+    id_echipament INT,
+    id_expeditie INT,
+    cantitate INT,
+    PRIMARY KEY (id_echipament, id_expeditie),
+    FOREIGN KEY (id_echipament) REFERENCES ECHIPAMENT(id_echipament),
+    FOREIGN KEY (id_expeditie) REFERENCES EXPEDITIE(id_expeditie));
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (8, 2, 1);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (9, 2, 4);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (10, 2, 4);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (10, 5, 3);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (5, 5, 1);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (8, 6, 1);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (9, 6, 5);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (10, 6, 10);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (1, 7, 2);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (2, 7, 2);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (3, 7, 2);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (4, 7, 2);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (6, 7, 2);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (8, 10, 1);
+
+INSERT INTO UTILIZEAZA (id_echipament, id_expeditie, cantitate)
+VALUES (9, 10, 5);
+
+
+-- TABEL CALIBRARE_ECHIPAMENT
+CREATE TABLE CALIBRARE_ECHIPAMENT (
+    id_calibrare INT DEFAULT secv_id_calib_echipament.nextval PRIMARY KEY,
+    metoda VARCHAR2(50) NOT NULL CHECK (metoda IN ('inlocuire piesa', 'reparare', 'ajustare', 'resetare', 'curatare')),
+    descriere VARCHAR2(100));
+
+INSERT INTO CALIBRARE_ECHIPAMENT (metoda, descriere)
+VALUES ('inlocuire piesa', 'Inlocuirea unei piese dureaza aproximativ 3 zile');
+
+INSERT INTO CALIBRARE_ECHIPAMENT (metoda, descriere)
+VALUES ('reparare', 'Reparatiile pot dura intre 3-6 zile');
+
+INSERT INTO CALIBRARE_ECHIPAMENT (metoda, descriere)
+VALUES ('ajustare', 'Ajustarile echipamentelor dureaza intre 1-2 zile');
+
+INSERT INTO CALIBRARE_ECHIPAMENT (metoda, descriere)
+VALUES ('resetare', 'Resetarea unui echipament dureaza o zi');
+
+INSERT INTO CALIBRARE_ECHIPAMENT (metoda, descriere)
+VALUES ('curatare', 'Curatarea unui echipament dureaza maximum 2 zile');
+
+
+-- TABEL SUPORTA
+CREATE TABLE SUPORTA (
+    id_echipament INT,
+    id_calibrare INT,
+    data DATE DEFAULT SYSDATE,
+    status VARCHAR2(50) NOT NULL CHECK (status IN ('functional', 'nefunctional')),
+    PRIMARY KEY (id_echipament, id_calibrare),
+    FOREIGN KEY (id_echipament) REFERENCES ECHIPAMENT(id_echipament),
+    FOREIGN KEY (id_calibrare) REFERENCES CALIBRARE_ECHIPAMENT(id_calibrare));
+
+INSERT INTO SUPORTA (id_echipament, id_calibrare, status)
+VALUES (8, 5, 'functional');
+
+INSERT INTO SUPORTA (id_echipament, id_calibrare, status)
+VALUES (8, 2, 'nefunctional');
+
+INSERT INTO SUPORTA (id_echipament, id_calibrare, status)
+VALUES (2, 4, 'nefunctional');
+
+INSERT INTO SUPORTA (id_echipament, id_calibrare, status)
+VALUES (1, 4, 'nefunctional');
+
+INSERT INTO SUPORTA (id_echipament, id_calibrare, status)
+VALUES (4, 4, 'nefunctional');
+
+INSERT INTO SUPORTA (id_echipament, id_calibrare, status)
+VALUES (6, 2, 'nefunctional');
+
+INSERT INTO SUPORTA (id_echipament, id_calibrare, status)
+VALUES (5, 1, 'nefunctional');
+
+INSERT INTO SUPORTA (id_echipament, id_calibrare, status)
+VALUES (7, 5, 'functional');
+
+INSERT INTO SUPORTA (id_echipament, id_calibrare, status)
+VALUES (3, 3, 'functional');
+
+INSERT INTO SUPORTA (id_echipament, id_calibrare, status)
+VALUES (9, 5, 'functional');
+
+INSERT INTO SUPORTA (id_echipament, id_calibrare, status)
+VALUES (4, 2, 'nefunctional');
+
+INSERT INTO SUPORTA (id_echipament, id_calibrare, status)
+VALUES (10, 5, 'functional');
+
+
+-- TABEL CERCETATOR
+CREATE TABLE CERCETATOR (
+    id_cercetator INT DEFAULT secv_id_cercetator.nextval PRIMARY KEY,
+    nume VARCHAR2(100) NOT NULL,
+    prenume VARCHAR2(100) NOT NULL,
+    grad VARCHAR2(50) NOT NULL CHECK (grad IN ('doctor', 'senior', 'intern')),
+    email VARCHAR2(100));
+
+INSERT INTO CERCETATOR (nume, prenume, grad, email)
+VALUES ('Popescu', 'Ion', 'intern', 'popescu.ion@gmail.com');
+
+INSERT INTO CERCETATOR (nume, prenume, grad, email)
+VALUES ('Radu', 'Maria', 'senior', 'radu.maria@gmail.com');
+
+INSERT INTO CERCETATOR (nume, prenume, grad, email)
+VALUES ('Ionescu', 'Laura', 'intern', 'ionescu.laura@gmail.com');
+
+INSERT INTO CERCETATOR (nume, prenume, grad, email)
+VALUES ('Ilie', 'Rares', 'doctor', 'ilie.rares@gmail.com');
+
+INSERT INTO CERCETATOR (nume, prenume, grad, email)
+VALUES ('Stoica', 'Marius', 'doctor', 'stoica.marius@gmail.com');
+
+INSERT INTO CERCETATOR (nume, prenume, grad, email)
+VALUES ('Constantin', 'Elena', 'doctor', 'constantin.elena@gmail.com');
+
+INSERT INTO CERCETATOR (nume, prenume, grad, email)
+VALUES ('Enache', 'Mihai', 'senior', 'enache.mihai@gmail.com');
+
+INSERT INTO CERCETATOR (nume, prenume, grad, email)
+VALUES ('Pavel', 'Cristiana', 'intern', 'pavel.cristiana@gmail.com');
+
+INSERT INTO CERCETATOR (nume, prenume, grad, email)
+VALUES ('Daimu', 'Florentina', 'senior', 'daimu.florentina@gmail.com');
+
+INSERT INTO CERCETATOR (nume, prenume, grad, email)
+VALUES ('Antonescu', 'Silvia', 'senior', 'antonescu.silvia@gmail.com');
+
+
+-- TABEL CONTINE
+CREATE TABLE CONTINE (
+    id_expeditie INT,
+    id_cercetator INT,
+    rol VARCHAR2(100) NOT NULL,
+    PRIMARY KEY (id_expeditie, id_cercetator),
+    FOREIGN KEY (id_expeditie) REFERENCES EXPEDITIE(id_expeditie),
+    FOREIGN KEY (id_cercetator) REFERENCES CERCETATOR(id_cercetator));
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (1, 6, 'coordonator, geolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (1, 2, 'biolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (2, 1, 'biolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (2, 5, 'coordonator, chimist');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (2, 2, 'ecolog');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (2, 9, 'chimist');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (3, 8, 'geolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (3, 10, 'coordonator, chimist');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (4, 3, 'biolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (4, 4, 'coordonator, biolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (5, 7, 'chimist');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (5, 6, 'coordonator, geolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (6, 1, 'biolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (6, 10, 'oceanograf');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (6, 6, 'geolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (6, 2, 'oceanograf');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (6, 5, 'chimist');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (7, 8, 'chimist');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (7, 9, 'ecolog');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (7, 10, 'coordonator, geolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (8, 4, 'coordonator, biolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (8, 7, 'biolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (9, 5, 'coordonator, chimist');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (9, 2, 'biolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (10, 1, 'oceanograf');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (10, 2, 'biolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (10, 3, 'ecolog');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (10, 4, 'biolog marin');
+
+INSERT INTO CONTINE (id_expeditie, id_cercetator, rol)
+VALUES (10, 5, 'coordonator, chimist');
+
+
+-- TABEL INTERVENTIE
+CREATE TABLE INTERVENTIE (
+    id_interventie INT DEFAULT secv_id_interventie.nextval PRIMARY KEY,
+    denumire VARCHAR2(100) NOT NULL,
+    durata INT NOT NULL,
+    cost INT NOT NULL,
+    descriere VARCHAR2(100) NOT NULL);
+
+INSERT INTO INTERVENTIE (denumire, durata, cost, descriere)
+VALUES ('Recuperare a petrolului', 3, 1000000, 'Niste baraje plutitoare limiteaza raspandirea petrolului');
+
+INSERT INTO INTERVENTIE (denumire, durata, cost, descriere)
+VALUES ('Utilizarea dispersantilor chimici', 2, 500000, 'Dispersantii descompun petrolul in particule mai mici');
+
+INSERT INTO INTERVENTIE (denumire, durata, cost, descriere)
+VALUES ('Bioremediere', 80, 350000, 'Se folosesc microorganisme care consuma poluantii');
+
+INSERT INTO INTERVENTIE (denumire, durata, cost, descriere)
+VALUES ('Colectarea plasticului', 20, 5000, 'Echipe de voluntari indeparteaza deseurile de pe plaja');
+
+INSERT INTO INTERVENTIE (denumire, durata, cost, descriere)
+VALUES ('Filtrarea apelor', 75, 2500000, 'Filtrele speciale purifica substantele toxice din apa');
+
+INSERT INTO INTERVENTIE (denumire, durata, cost, descriere)
+VALUES ('Oxigenarea apei', 63, 1000000, 'Se introduce oxigen pentru accelerarea proceselor de degradare naturala');
+
+
+-- TABEL INCIDENT_POLUARE
+CREATE TABLE INCIDENT_POLUARE (
+    id_incident_poluare INT DEFAULT secv_id_incident_poluare.nextval PRIMARY KEY,
+    id_interventie INT,
+    id_expeditie INT,
+    data_incepere DATE DEFAULT SYSDATE,
+    FOREIGN KEY (id_interventie) REFERENCES INTERVENTIE(id_interventie),
+    FOREIGN KEY (id_expeditie) REFERENCES EXPEDITIE(id_expeditie));
+
+INSERT INTO INCIDENT_POLUARE (id_interventie, id_expeditie)
+VALUES (1, 6);
+
+INSERT INTO INCIDENT_POLUARE (id_interventie, id_expeditie)
+VALUES (2, 5);
+
+INSERT INTO INCIDENT_POLUARE (id_interventie, id_expeditie)
+VALUES (2, 9);
+
+INSERT INTO INCIDENT_POLUARE (id_interventie, id_expeditie)
+VALUES (3, 8);
+
+INSERT INTO INCIDENT_POLUARE (id_interventie, id_expeditie)
+VALUES (4, 3);
+
+INSERT INTO INCIDENT_POLUARE (id_interventie, id_expeditie)
+VALUES (5, 3);
+
+INSERT INTO INCIDENT_POLUARE (id_interventie, id_expeditie)
+VALUES (6, 1);
+
+INSERT INTO INCIDENT_POLUARE (id_interventie, id_expeditie)
+VALUES (4, 1);
+
+INSERT INTO INCIDENT_POLUARE (id_interventie, id_expeditie)
+VALUES (5, 10);
+
+INSERT INTO INCIDENT_POLUARE (id_interventie, id_expeditie)
+VALUES (2, 6);

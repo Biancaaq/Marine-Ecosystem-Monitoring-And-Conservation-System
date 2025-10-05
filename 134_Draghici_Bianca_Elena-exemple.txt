@@ -1,0 +1,242 @@
+-- EX 12
+--Cerință:
+--Formulați în limbaj natural și implementați 5 cereri SQL complexe ce vor utiliza, în
+--ansamblul lor, următoarele elemente:
+--a) subcereri sincronizate în care intervin cel puțin 3 tabele
+--b) subcereri nesincronizate în clauza FROM
+--c) grupări de date, funcții grup, filtrare la nivel de grupuri cu subcereri nesincronizate
+--(în clauza de HAVING) în care intervin cel puțin 3 tabele (in cadrul aceleiași cereri)
+--d) ordonări și utilizarea funcțiilor NVL și DECODE (în cadrul aceleiași cereri)
+--e) utilizarea a cel puțin 2 funcții pe șiruri de caractere, 2 funcții pe date calendaristice,
+--a cel puțin unei expresii CASE
+--f) utilizarea a cel puțin 1 bloc de cerere (clauza WITH)
+
+-- Cererea 1; subpuncte atinse: a, c, e
+
+-Cerință:
+--Să se afișeze pentru toate expedițile, în care numărul de specii distincte observate este mai mare decât media numărului de specii observate per expediție (dar, pentru realizarea mediei, se iau în considerare doar expedițiile care au observat un habitat cu o adâncime medie mai mică de 100): id-ul expediției, denumirea expediției cu literă mare la început, prescurtarea denumiriii (primele 3 litere din nume), anul ultimei observații, vechimea expediției (dacă a trecut mai mult de un an de la realizarea ei, este considerată veche, altfel, recentă) și cel mai mare cost dintre costurile intervențiilor realizate în expediția respectivă.
+
+--Cod:
+SELECT E.id_expeditie, INITCAP(E.denumire) AS denumire_expeditie, SUBSTR(E.denumire, 1, 3) AS prescurtare_nume, TO_CHAR(MAX(O.data), 'YYYY') AS an_ultima_obs,
+       CASE WHEN MONTHS_BETWEEN(SYSDATE, MAX(O.data)) < 12 THEN 'recenta' ELSE 'vechi' END AS vechime_expeditie,
+       (SELECT MAX(INT.cost) FROM EXPEDITIE E2 JOIN INCIDENT_POLUARE INC on E2.id_expeditie = INC.id_expeditie
+           JOIN INTERVENTIE INT ON INT.id_interventie = INC.id_interventie WHERE INC.id_expeditie = E.id_expeditie) AS cost_maxim
+
+
+FROM EXPEDITIE E
+JOIN OBSERVA O ON E.id_expeditie = O.id_expeditie
+GROUP BY E.id_expeditie, E.denumire
+HAVING COUNT(DISTINCT O.id_specie) > (
+    SELECT AVG(numar) FROM(
+        SELECT COUNT(DISTINCT O2.id_specie) AS numar
+        FROM EXPEDITIE E2
+        JOIN OBSERVA O2 ON E2.id_expeditie = O2.id_expeditie
+        JOIN HABITAT H ON O2.id_habitat = H.id_habitat
+        WHERE H.adancime_medie < 100
+        GROUP BY E2.id_expeditie
+    )
+);
+
+
+-- Cererea 2: b, d
+
+--Cerință:
+--Să se afișeze pentru toți cercetătorii: id-ul, numele concatenat cu prenumele, email-ul (sau neintrodus dacă nu există în sistem) și experiența lor (începători dacă sunt interni sau avansați dacă sunt seniori sau doctori).
+
+--Cod:
+SELECT C.id_cercetator, C.nume || ' ' || C.prenume, NVL(C.email, 'neintrodus') AS contact, DECODE(C.grad, 'intern', 'incepator', 'avansat') AS experienta
+FROM (SELECT * FROM CERCETATOR) C;
+
+
+-- Cererea 3: a, c, f
+
+--Cerință:
+--Să se afișeze pentru fiecare tip de echipament utilizat în cel puțin o expediție numele echipamentului, numărul de expediții în care a fost folosit, cantitatea maximă în care a fost folosit într-o expediție și eficiența generala a calibrării acestui tip de echipament (se calculeaza procentul de reușită al calibrării împărțind numărul de calibrări din care echipamentul a iesșit funcțional la numărul de calibrări totale realizate asupra acelui tip de echipament).
+
+--Cod:
+WITH nr_utilizari AS (
+    SELECT id_echipament, COUNT(DISTINCT id_expeditie) AS nr_expeditii
+    FROM UTILIZEAZA
+    GROUP BY id_echipament
+    HAVING COUNT(DISTINCT id_expeditie) > 1
+),
+
+calibrari AS (
+    SELECT S.id_echipament, COUNT(*) AS nr_calibrari, SUM(CASE WHEN status = 'functional' THEN 1 ELSE 0 END) AS calibrari_bune
+    FROM ECHIPAMENT E1
+    JOIN SUPORTA S ON S.id_echipament = E1.id_echipament
+    JOIN CALIBRARE_ECHIPAMENT C on S.id_calibrare = C.id_calibrare
+    GROUP BY S.id_echipament
+)
+
+SELECT
+    E.nume, NRUTIL.nr_expeditii, MAX(U.cantitate) AS nr_max_cant_per_expeditie, ROUND(C.calibrari_bune / C.nr_calibrari * 100, 2) || '%' AS eficienta
+FROM nr_utilizari NRUTIL
+JOIN ECHIPAMENT E ON E.id_echipament = NRUTIL.id_echipament
+JOIN UTILIZEAZA U ON U.id_echipament = E.id_echipament
+JOIN calibrari C ON C.id_echipament = E.id_echipament
+GROUP BY E.nume, NRUTIL.nr_expeditii, C.calibrari_bune, C.nr_calibrari;
+
+-- Cererea 4: b, d
+
+--Cerință:
+--Să se afișeze pentru fiecare specie id-ul speciei, id-ul exepdiției în care a avut cele mai multe observații, numele habitatului și al zonei protejate în care a fost observată cel mai des, numele comun al speciei, de câte ori a fost observată în acea expediție (adică maximul observațiilor acelei specii dintr-o expediție), în câte expediții a fost observată, adâncimea medie al habitatului și tipul zonei protejate (doar parc dacă este de tip parc marin și rezervație dacă este de tip rezervație naturală).
+
+--Cod:
+SELECT
+    OBS.id_specie, OBS.id_expeditie, H.nume AS habitat, Z.nume AS zona_protejata, S.nume_comun, OBS.numar_observatii, OBS.observat_in_expeditii,
+    NVL(H.adancime_medie, 0) AS adancime, DECODE(Z.tip, 'parc marin', 'parc', 'rezervatie naturala', 'rezervatie') AS tip_zona
+FROM (SELECT id_specie, id_habitat, id_expeditie, numar_observatii, (SELECT COUNT(O3.id_specie) FROM OBSERVA O3 WHERE O3.id_specie = O1.id_specie) AS observat_in_expeditii
+    FROM OBSERVA O1
+    WHERE numar_observatii = (
+        SELECT MAX(O2.numar_observatii)
+        FROM OBSERVA O2
+        WHERE O2.id_specie = O1.id_specie
+    )) OBS
+JOIN SPECIE S ON S.id_specie = OBS.id_specie
+JOIN HABITAT H ON H.id_habitat = OBS.id_habitat
+JOIN ZONA_PROTEJATA Z ON H.id_zona = Z.id_zona
+ORDER BY id_specie;
+
+-- Cererea 5: f
+
+--Cerință:
+--Pentru fiecare incident de poluare, să se afișeze id-ul incidentului, denumirea intervenției aplicate pentru a remedia incidentul, data finală la care s-a terminat intervenția pentru incidentul respectiv, costul intervenției și durata totală a intervenției aplicate (suma duratei din toate incidentele în care s-a aplicat intervenția respectivă).
+
+--Cod:
+WITH dati_finale AS (
+    SELECT INC.id_incident_poluare, (INC.data_incepere + INT.durata) AS data_final
+    FROM INCIDENT_POLUARE INC
+    JOIN INTERVENTIE INT ON INC.id_interventie = INT.id_interventie
+    GROUP BY INC.id_incident_poluare, (INC.data_incepere + INT.durata), (INC.data_incepere + INT.durata)
+),
+
+durata_interventii AS (
+    SELECT INT.id_interventie, COUNT(INC.id_incident_poluare) * INT.durata AS durata_totala
+    FROM INTERVENTIE INT
+    JOIN INCIDENT_POLUARE INC ON INT.id_interventie = INC.id_interventie
+    GROUP BY INT.id_interventie, INT.durata
+)
+
+SELECT
+    INC.id_incident_poluare, INT.denumire AS denumire_interventie, D.data_final, INT.cost, DUR.durata_totala AS durata_totala_a_interventiei
+FROM INCIDENT_POLUARE INC
+JOIN INTERVENTIE INT ON INT.id_interventie = INC.id_interventie
+JOIN dati_finale D ON D.id_incident_poluare = INC.id_incident_poluare
+JOIN durata_interventii DUR ON DUR.id_interventie = INC.id_interventie;
+
+
+-- EX 13
+
+-- Operatia 1:
+--Adăugarea caracterului ‘~’ la începutul și la finalul numelui habitatului care are adâncimea medie mai mare sau egală cu 100 și în care a fost făcută mai mult de o expediție.
+
+--Cod:
+UPDATE HABITAT
+SET nume = '~' || nume || '~'
+WHERE id_habitat IN (
+    SELECT H.id_habitat
+    FROM HABITAT H
+    JOIN OBSERVA O ON H.id_habitat = O.id_habitat
+    WHERE H.adancime_medie >= 100
+    GROUP BY H.id_habitat
+    HAVING COUNT(*) > 1
+);
+
+
+-- Operatia 2:
+--Ștergerea măsurătorilor parametrului ‘salinitate’ din toate expedițiile.
+
+--Cod:
+DELETE FROM MASOARA
+WHERE id_parametru = (
+    SELECT P.id_parametru
+    FROM PARAMETRU_MEDIU P
+    WHERE P.tip = 'salinitate'
+);
+
+
+-- Operatia 3
+--Adăugarea cuvântului ‘IMPLICAT’ la finalul prenumelui fiecărui cercetător care a participat la mai mult de 3 expediții.
+
+--Cod:
+UPDATE CERCETATOR
+SET prenume = prenume || 'IMPLICAT'
+WHERE id_cercetator IN (
+    SELECT CONTINE.id_cercetator
+    FROM CERCETATOR
+    JOIN CONTINE ON CONTINE.id_cercetator = CERCETATOR.id_cercetator
+    GROUP BY CONTINE.id_cercetator
+    HAVING COUNT(*) > 3
+);
+
+
+-- EX 14
+--Am creat o vizualizare care unește tabelele ZONA_PROTEJATA și HABITAT pentru a vizualiza toate habitatele cu adâncimea medie mai mare decât 100 și care sunt dintr-o zonă protejată de tip ‘parc marin’.
+
+--Cod:
+CREATE VIEW viz AS
+SELECT H.id_habitat, H.nume, Z.nume AS nume_zona, Z.suprafata_kmp
+FROM HABITAT H
+JOIN ZONA_PROTEJATA Z on H.id_zona = Z.id_zona
+WHERE Z.tip = 'parc marin' AND H.adancime_medie >= 100;
+
+
+-- operatie LMD permisa:
+
+UPDATE viz
+SET nume = 'habitat adanc'
+WHERE id_habitat = 8;
+
+
+-- operatie LMD nepermisa:
+
+UPDATE viz
+SET nume = 'habitat adanc'
+WHERE id_habitat = 8;
+
+
+
+-- EX 15
+
+-- Cererea a
+-Să se afișeze toate expedițiile, habitatele, zonele protejate și activitățile care le afectează. Se iau în considerare doar habitatele cu o adâncime medie mai mică de 30.
+
+--Cod:
+SELECT
+    E.id_expeditie, Z.id_zona, H.id_habitat, A.id_activitate
+FROM EXPEDITIE E
+JOIN OBSERVA O ON O.id_expeditie = E.id_expeditie
+LEFT JOIN HABITAT H ON O.id_habitat = H.id_habitat
+LEFT JOIN ZONA_PROTEJATA Z ON Z.id_zona = H.id_zona
+LEFT JOIN AFECTEAZA ON Z.id_zona = AFECTEAZA.id_zona
+LEFT JOIN ACTIVITATE_UMANA A ON AFECTEAZA.id_activitate = A.id_activitate
+WHERE H.adancime_medie < 30;
+
+--Cererea b
+--Să se afișeze id-ul activităților care afectează DOAR zona cu id-ul 1 sau nicio zonă.
+
+--Cod:
+SELECT id_activitate
+FROM ACTIVITATE_UMANA
+WHERE id_activitate IN (
+    SELECT A2.id_activitate
+    FROM ACTIVITATE_UMANA A2
+
+    MINUS
+
+    SELECT A1.id_activitate
+    FROM ACTIVITATE_UMANA A1
+    JOIN AFECTEAZA A ON A.id_activitate = A1.id_activitate
+    WHERE A.id_zona <> 1
+);
+
+
+-- Cererea c
+--Să se afișeze denumirea, durata și costul a top-4 celor mai costisitoare intervenții.
+
+--Cod:
+SELECT denumire, durata, cost
+FROM INTERVENTIE
+ORDER BY cost DESC
+FETCH FIRST 4 ROWS ONLY;

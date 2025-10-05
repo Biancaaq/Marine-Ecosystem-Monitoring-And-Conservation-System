@@ -1,0 +1,43 @@
+CREATE TABLE SPECIE (
+    id_specie INT DEFAULT secv_id_specie.nextval PRIMARY KEY,
+    nume_stiintific VARCHAR2(100) NOT NULL, nume_comun VARCHAR2(50),
+    regn VARCHAR2(30) NOT NULL,
+    categorie_protectie VARCHAR2(20) NOT NULL CHECK (categorie_protectie IN ('neprotejat', 'vulnerabil', 'periclitat', 'critic periclitat')),
+    descriere VARCHAR2(100) NOT NULL, data_adaugare DATE DEFAULT SYSDATE NOT NULL);
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere, data_adaugare)
+VALUES ('Delphinus delphis', 'Delfin comun', 'Animalia', 'neprotejat',
+        'Mamifer acvatic, cu o medie de viata de 20-30 de ani', TO_DATE('14-01-2024', 'DD-MM-YYYY'));
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere, data_adaugare)
+VALUES ('Latimeria menadoensis', 'Celacant indonezian', 'Animalia', 'vulnerabil',
+        'Peste fosil viu, cu solzi maro', TO_DATE('24-05-2022', 'DD-MM-YYYY'));
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere, data_adaugare)
+VALUES ('Carcharodon carcharias', 'Rechinul alb', 'Animalia', 'periclitat',
+        'Pradator de varf ce joaca un rol important in ecosistemele marine', TO_DATE('12-11-2024', 'DD-MM-YYYY'));
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere, data_adaugare)
+VALUES ('Acropora cervicornis', 'Coralul staghorn', 'Animalia', 'critic periclitat',
+        'Specie de coral cu forma ramificata', TO_DATE('14-01-2024', 'DD-MM-YYYY'));
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere, data_adaugare)
+VALUES ('Macrocystis pyrifera', 'Alga gigant Kelp', 'Plantae', 'neprotejat',
+        'Alga marina uriasa ce ofea habitat unui numar mare de specii marine', TO_DATE('04-03-2025', 'DD-MM-YYYY'));
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere, data_adaugare)
+VALUES ('Echinaster sepositus', 'Steaua de mare rosie', 'Animalia', 'neprotejat',
+        'Traieste pe fundul marin, mentinand echilibrul ecosistemului', TO_DATE('19-07-2024', 'DD-MM-YYYY'));
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere, data_adaugare)
+VALUES ('Tursiops truncatus', 'Delfinul cu bot gros', 'Animalia', 'neprotejat',
+        'Mamifer marin inteligent si sociabil', TO_DATE('25-09-2023', 'DD-MM-YYYY'));
+
+INSERT INTO SPECIE(nume_stiintific, nume_comun, regn, categorie_protectie, descriere, data_adaugare)
+VALUES ('Macrocheira kaempferi', 'Crabul paianjen japonez', 'Animal', 'neprotejat',
+        'Cel mai mare crab din lume', TO_DATE('11-12-2024', 'DD-MM-YYYY'));
+
+
+
+
+

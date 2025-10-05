@@ -1,0 +1,283 @@
+EX1
+Descrierea modelului:
+
+Modelul propus reflectă activitatea unei organizații specializate în monitorizarea și conservarea ecosistemelor marine. Baza de date urmărește evidența speciilor marine observate în cadrul expedițiilor științifice desfășurate în habitate aflate în zone protejate. Fiecare observație este legată de o specie, un habitat și o expediție, iar expedițiile sunt alcătuite din cercetători și pot implica utilizarea de echipamente științifice. Tot în timpul expedițiilor pot fi măsurați parametri de mediu, care sunt asociați habitatelor monitorizate. Modelul include și gestionarea incidentelor de poluare, pentru care pot fi înregistrate intervenții. Activitățile umane din zonele protejate sunt, de asemenea, înregistrate și analizate în contextul impactului ecologic. Colaborările cu alte organizații ecologice sunt documentate la nivelul expedițiilor. Acest model permite colectarea structurată a datelor, urmărirea corelațiilor dintre componentele sistemului și susține luarea deciziilor bazate pe date în vederea protejării ecosistemelor marine.
+
+EX2
+Prezentarea constrângerilor modelului:
+
+– O specie poate fi observată doar într-un habitat și doar în cadrul unei expediții.
+– O expediție poate utiliza mai multe echipamente.
+– Un echipament poate fi utilizat în mai multe expediții.
+– O expediție trebuie să aibă cel puțin un cercetător.
+– Un cercetător poate participa la mai multe expediții.
+– La o expediție pot colabora zero sau mai multe organizații.
+– O organizație poate colabora la mai multe expediții.
+– O expediție poate măsura mai mulți parametri de mediu.
+– Un parametru de mediu exact (cu valoare medie și dată) este asociat unei singure expediții.
+– O activitate umană poate afecta mai multe zone protejate.
+– O zonă protejată poate fi afectată de mai multe activități umane.
+– Fiecare habitat aparține exact unei zone protejate.
+– O zonă protejată poate conține mai multe habitate.
+- Într-o expediție se pot sesiza mai multe incidente de poluare.
+- Un incident de poluare exact (cu dată) este sesizat într-o singură expediție. 
+– Fiecare incident de poluare este remediat printr-o singură intervenție.
+– O intervenție remediază mai multe incidente.
+– O intervenție este de un singur tip: ecologică sau medicală.
+– Fiecare echipament poate fi calibrat de zero sau mai multe ori.
+– Fiecare calibrare este asociată exact unui singur echipament.
+- Toate valorile parametrilor vor fi exprimate în unități de măsură standard internaționale, stabilite implicit pentru fiecare tip de parametru (temperatură - grade Celsius, salinitate - PSU, presiune - hPa).
+
+EX3
+
+Entitati:
+
+Pentru modelul de date ales, entitățile sunt SPECIE, HABITAT, ZONA_PROTEJATA, ACTIVITATE_UMANA, EXPEDITIE, CERCETATOR, ECHIPAMENT, PARAMETRU_MEDIU, INCIDENT_POLUARE, INTERVENTIE, INTERVENTIE_ECOLOGICA, INTERVENTIE_MEDICALA și ORGANIZATIE.
+
+SPECIE = reprezintă o specie marină monitorizată în cadrul unei expediții. Cheia primară a entității este id_specie.
+
+HABITAT = spațiul natural în care pot fi observate speciile marine. Fiecare habitat aparține unei zone protejate. Cheia primară a entității este id_habitat.
+
+ZONA_PROTEJATA = perimetru de interes ecologic în care se regăsesc habitatele monitorizate. Cheia primară a entității este id_zona.
+
+ACTIVITATE_UMANA = activitate desfășurată de om care poate afecta zonele protejate. Cheia primară a entității este id_activitate.
+
+EXPEDITIE = acțiune organizată pe teren în vederea observării speciilor și măsurării parametrilor de mediu. Este realizată de cercetători și poate implica echipamente și colaborări externe. Cheia primară a entității este id_expeditie.
+
+CERCETATOR = persoană specializată care participă la expediții și observă speciile. Cheia primară a entității este id_cercetator.
+
+ECHIPAMENT = aparatură științifică utilizată în cadrul unei expediții pentru observații și măsurători. Cheia primară a entității este id_echipament.
+
+PARAMETRU_MEDIU = valoare numerică măsurată în cadrul unei expediții, care reflectă o caracteristică de mediu (ex: temperatură, presiune, pH). Fiecare valoare este asociată unui singur tip de parametru și unei singure expediții. Cheia primară a entității este id_parametru.
+
+INCIDENT_POLUARE =  eveniment concret observat în cadrul unei expediții, care semnalează o problemă de mediu (ex: poluare chimică, plastic). Fiecare incident este caracterizat de o dată și un tip specific. Cheia primară a entității este id_incident.
+
+INTERVENTIE = acțiune realizată în scopul remedierii unui incident de poluare. Poate fi de tip ecologic sau medical. Cheia primară a entității este id_interventie.
+
+INTERVENTIE_ECOLOGICA = subtip de intervenție care presupune acțiuni asupra mediului (ex: curățare, repopulare). Este o subentitate a entității INTERVENTIE. Cheia primară a entității este id_interventie.
+
+INTERVENTIE_MEDICALA = subtip de intervenție care presupune acțiuni asupra speciilor afectate (ex: tratamente, relocare). Este o subentitate a entității INTERVENTIE. Cheia primară a entității este id_interventie.
+
+ORGANIZATIE = entitate juridică (ONG, instituție etc.) care poate colabora cu echipa de cercetare în cadrul unei expediții. Cheia primară a entității este id_organizatie.
+
+CALIBRARE_ECHIPAMENT = acțiune concretă de verificare, ajustare sau testare a funcționalității unui echipament, realizată periodic sau înaintea unei expediții. Fiecare înregistrare reprezintă o calibrare unică. Cheia primară a entității este id_calibrare.
+
+EX4
+
+Voi prezenta relațiile modelului de date, dând o descriere completă a fiecăreia. Denumirile acestor relații sunt sugestive și reflectă clar conținutul lor și entitățile implicate. Pentru fiecare relație este precizată cardinalitatea minimă și maximă.
+
+EXPEDITIE_contine_CERCETATOR = relație care leagă entitățile CERCETATOR și EXPEDITIE, reflectând participarea cercetătorilor la diferite expediții. Un cercetător poate participa la mai multe expediții, iar o expediție trebuie să aibă cel puțin un cercetător.
+Cardinalitate minimă: 1:0
+Cardinalitate maximă: m:n
+
+SPECIE_se_observa_in_HABITAT_in_cadrul_EXPEDITIE = relație ternară între entitățile EXPEDITIE, SPECIE și HABITAT, care reflectă observațiile realizate în cadrul expedițiilor. Fiecare înregistrare din această relație corespunde unei observații unice: o specie este observată o singură dată într-un anumit habitat, în cadrul unei anumite expediții.
+Cardinalitate minimă: 1:1:1
+Cardinalitate maximă: 1:1:1
+
+EXPEDITIE_utilizeaza_ECHIPAMENT = relație între EXPEDITIE și ECHIPAMENT, care exprimă folosirea echipamentelor în timpul expedițiilor. Un echipament poate fi folosit în mai multe expediții, iar o expediție poate folosi mai multe echipamente.
+Cardinalitate minimă: 0:0
+Cardinalitate maximă: m:n
+
+EXPEDITIE_masora_PARAMETRU_MEDIU = relație care reflectă măsurarea parametrilor de mediu în cadrul unei expediții. Fiecare parametru de mediu (valoare concretă) este legat de o singură expediție. O expediție poate măsura mai mulți parametrii de mediu.
+Cardinalitate minimă: 1:0
+Cardinalitate maximă: 1:m
+
+ORGANIZATIE_colaboreaza_la_EXPEDITIE = relație care exprimă colaborările dintre organizații și echipele de cercetare în timpul expedițiilor. La o expediție pot colabora mai multe organizații, iar o organizație poate colabora la mai multe expediții.
+Cardinalitate minimă: 0:0
+Cardinalitate maximă: m:n
+
+ZONA_PROTEJATA_include_HABITAT = relație care exprimă faptul că fiecare habitat este inclus într-o zonă protejată. O zonă protejată poate conține mai multe habitate.
+Cardinalitate minimă: 1:1
+Cardinalitate maximă: 1:m
+
+ACTIVITATE_UMANA_afecteaza_ZONA_PROTEJATA = relație care exprimă impactul activităților umane asupra zonelor protejate. O activitate umană poate afecta mai multe zone, iar o zonă poate fi afectată de mai multe activități.
+Cardinalitate minimă: 0:0
+Cardinalitate maximă: m:n
+
+EXPEDITIE_sesizeaza_INCIDENT_POLUARE = relație care exprimă faptul că incidentele de poluare sunt identificate în cadrul expedițiilor. O expediție poate sesiza zero sau mai multe incidente. Un incident concret aparține unei singure expediții.
+Cardinalitate minimă: 1:0
+Cardinalitate maximă: 1:m
+
+INTERVENTIE_remediaza_INCIDENT_POLUARE = relație care exprimă faptul că o intervenție poate remedia mai multe incidente. Fiecare incident este remediat de o singură intervenție.
+Cardinalitate minimă: 1:0
+Cardinalitate maximă: 1:m
+
+INTERVENTIE_ECOLOGICA_este_INTERVENTIE = relație de moștenire care reflectă faptul că o intervenție poate fi de tip ecologic. Această relație leagă entitatea INTERVENTIE de subentitatea INTERVENTIE_ECOLOGICA. O intervenție ecologică este o intervenție care presupune acțiuni directe asupra mediului, precum curățare, repopulare etc.
+Cardinalitate minimă: 0:1
+Cardinalitate maximă: 1:1
+
+INTERVENTIE_MEDICALA_este_INTERVENTIE = relație de moștenire care reflectă faptul că o intervenție poate fi de tip medical. Această relație leagă entitatea INTERVENTIE de subentitatea INTERVENTIE_MEDICALA. O intervenție medicală presupune acțiuni asupra organismelor afectate (de exemplu, tratamente, relocări etc).
+Cardinalitate minimă: 0:1
+Cardinalitate maximă: 1:1
+
+ECHIPAMENT_suporta_CALIBRARE_ECHIPAMENT
+= relație între CALIBRARE_ECHIPAMENT și ECHIPAMENT, care indică calibrările concrete suportate de fiecare echipament.
+Cardinalitate minimă: 1:0
+Cardinalitate maximă: 1:m
+
+
+EX5
+
+Entitatea SPECIE are ca atribute:
+id_specie = variabilă de tip întreg, auto-increment, care reprezintă codul speciei. Este cheia primară a entității.
+nume_stiintific = variabilă de tip caracter, de lungime maximă 100, care reprezintă denumirea științifică a speciei.
+nume_comun = variabilă de tip caracter, de lungime maximă 50, care reprezintă numele popular al speciei.
+regn = variabilă de tip caracter, de lungime maximă 30, care indică regnul biologic.
+categorie_protectie = variabilă de tip caracter, de lungime maximă 20, care poate lua valorile: „neprotejat”, „vulnerabil”, „periclitat”, „critic periclitat”.
+descriere = variabilă de tip text, care conține detalii despre specie.
+data_adaugare = variabilă de tip dată calendaristică, care reprezintă data introducerii speciei în sistem. Valoare implicită: data curentă.
+
+Entitatea HABITAT are ca atribute:
+id_habitat = variabilă de tip întreg, auto-increment, care reprezintă codul habitatului. Este cheia primară a entității.
+nume = variabilă de tip caracter, de lungime maximă 50, care reprezintă denumirea habitatului.
+tip = variabilă de tip caracter, de lungime maximă 30, care reprezintă tipul habitatului.
+adancime_medie = variabilă de tip numeric, de lungime 5 cu 2 zecimale, care reprezintă adâncimea medie în metri.
+id_zona = variabilă de tip întreg, care reprezintă codul zonei protejate din care face parte habitatul. Este cheie externă către entitatea ZONA_PROTEJATA.
+
+Entitatea ZONA_PROTEJATA are ca atribute:
+id_zona = variabilă de tip întreg, auto-increment, care reprezintă codul zonei. Este cheia primară a entității.
+nume = variabilă de tip caracter, de lungime maximă 100, care reprezintă denumirea zonei.
+tip = variabilă de tip caracter, de lungime maximă 30, care poate lua valori precum: „parc marin”, „rezervație naturală”.
+suprafata_kmp = variabilă de tip numeric, de lungime 8 cu 2 zecimale, care reprezintă suprafața în kilometri pătrați.
+tara = variabilă de tip caracter, de lungime maximă 50, care reprezintă țara în care se află zona protejată.
+
+Entitatea ACTIVITATE_UMANA are ca atribute:
+id_activitate = variabilă de tip întreg, auto-increment, care reprezintă codul activității. Este cheia primară a entității.
+nume = variabilă de tip caracter, de lungime maximă 100, care reprezintă denumirea activității.
+tip = variabilă de tip caracter, de lungime maximă 30, care poate lua valori precum: „turism”, „pescuit”, „transport naval”.
+descriere = variabilă de tip text, care conține informații suplimentare despre activitate.
+
+Entitatea EXPEDITIE are ca atribute:
+id_expeditie = variabilă de tip întreg, auto-increment, care reprezintă codul expediției. Este cheia primară a entității.
+denumire = variabilă de tip caracter, de lungime maximă 100, care reprezintă denumirea expediției.
+scop = variabilă de tip text, care reprezintă obiectivul expediției.
+data_start = variabilă de tip dată calendaristică, care reprezintă data de început a expediției.
+data_final = variabilă de tip dată calendaristică, care reprezintă data de încheiere a expediției.
+zona_operare = variabilă de tip caracter, de lungime maximă 100, care reprezintă aria geografică în care se desfășoară expediția.
+finantator = variabilă de tip caracter, de lungime maximă 100, care reprezintă entitatea care a finanțat expediția.
+
+Entitatea CERCETATOR are ca atribute:
+id_cercetator = variabilă de tip întreg, auto-increment, care reprezintă codul cercetătorului. Este cheia primară a entității.
+nume = variabilă de tip caracter, de lungime maximă 50, care reprezintă numele cercetătorului.
+prenume = variabilă de tip caracter, de lungime maximă 50, care reprezintă prenumele cercetătorului.
+specializare = variabilă de tip caracter, de lungime maximă 100, care reprezintă domeniul de expertiză.
+grad_stiintific = variabilă de tip caracter, de lungime maximă 30, care poate lua valori precum: „doctorand”, „doctor”, „cercetător senior”.
+institutie = variabilă de tip caracter, de lungime maximă 100, care reprezintă instituția de afiliere.
+email = variabilă de tip caracter, de lungime maximă 100, care reprezintă adresa de email.
+
+Entitatea ECHIPAMENT are ca atribute:
+id_echipament = variabilă de tip întreg, auto-increment, care reprezintă codul echipamentului. Este cheia primară a entității.
+nume = variabilă de tip caracter, de lungime maximă 100, care reprezintă denumirea echipamentului.
+tip = variabilă de tip caracter, de lungime maximă 50, care reprezintă tipul echipamentului.
+producator = variabilă de tip caracter, de lungime maximă 50, care reprezintă producătorul.
+an_fabricatie = variabilă de tip întreg, care reprezintă anul fabricației.
+stare = variabilă de tip caracter, de lungime maximă 20, care poate lua valorile: „bun”, „uzat”, „nefunctional”.
+
+Entitatea PARAMETRU_MEDIU are ca atribute:
+id_parametru = variabilă de tip întreg, auto-increment, care reprezintă codul parametrului. Este cheia primară a entității.
+tip = variabilă de tip caracter, de lungime maximă 50, care reprezintă tipul parametrului (temperatură, pH, salinitate, presiuneș pentru fiecare tip se folosesc unitățile de măsură internaționale: pH - are valori de la 0 la 14, temperatură - grade Celsius, salinitate - PSU, presiune hPa).
+valoare = variabilă de tip numeric, de lungime 6 cu 2 zecimale, care reprezintă valoarea măsurată.
+data_masurare = variabilă de tip dată calendaristică, care reprezintă data la care a fost măsurat parametrul.
+id_expeditie = variabilă de tip întreg, care reprezintă codul expediției în care a fost măsurat parametrul. Este cheie externă către EXPEDITIE.
+
+Entitatea INCIDENT_POLUARE are ca atribute:
+id_incident = variabilă de tip întreg, auto-increment, care reprezintă codul incidentului. Este cheia primară a entității.
+tip_incident = variabilă de tip caracter, de lungime maximă 50, care poate lua valori precum: „deversare”, „microplastic”, „mortalitate fauna” etc.
+descriere = variabilă de tip text, care conține informații suplimentare despre incident.
+data_incident = variabilă de tip dată calendaristică, care reprezintă data sesizării incidentului.
+id_expeditie = variabilă de tip întreg, care reprezintă codul expediției în cadrul căreia a fost sesizat incidentul. Este cheie externă către EXPEDITIE.
+id_interventie = variabilă de tip întreg, care reprezintă codul intervenției asociate. Este cheie externă către INTERVENTIE.
+
+Entitatea INTERVENTIE are ca atribute:
+id_interventie = variabilă de tip întreg, auto-increment, care reprezintă codul intervenției. Este cheia primară a entității.
+data = variabilă de tip dată calendaristică, care reprezintă data începerii intervenției.
+durata_zile = variabilă de tip întreg, care reprezintă durata intervenției în zile.
+responsabil = variabilă de tip caracter, de lungime maximă 100, care reprezintă persoana sau instituția responsabilă.
+cost_estimat = variabilă de tip numeric, de lungime 10 cu 2 zecimale, care reprezintă costul estimat al intervenției.
+
+Entitatea INTERVENTIE_ECOLOGICA are ca atribute:
+id_interventie = variabilă de tip întreg, care reprezintă codul intervenției. Este cheia primară și cheie externă către INTERVENTIE.
+tip_actiune = variabilă de tip caracter, de lungime maximă 50, care poate lua valori precum: „curățare”, „repopulare”, „izolare contaminare”.
+materiale_folosite = variabilă de tip text, care conține informații despre materiale și resurse folosite.
+
+Entitatea INTERVENTIE_MEDICALA are ca atribute:
+id_interventie = variabilă de tip întreg, care reprezintă codul intervenției. Este cheia primară și cheie externă către INTERVENTIE.
+tip_tratament = variabilă de tip caracter, de lungime maximă 50, care poate lua valori precum: „relocare”, „tratare”, „decontaminare biologică”.
+specie_tratata = variabilă de tip caracter, de lungime maximă 100, care indică specia asupra căreia s-a intervenit.
+medic_responsabil = variabilă de tip caracter, de lungime maximă 100, care reprezintă numele specialistului implicat.
+
+Entitatea ORGANIZATIE are ca atribute:
+id_organizatie = variabilă de tip întreg, auto-increment, care reprezintă codul organizației. Este cheia primară a entității.
+nume = variabilă de tip caracter, de lungime maximă 100, care reprezintă denumirea organizației.
+tip = variabilă de tip caracter, de lungime maximă 50, care poate lua valori precum: „ONG”, „instituție publică”, „institut de cercetare”.
+tara = variabilă de tip caracter, de lungime maximă 50, care reprezintă țara de proveniență.
+email = variabilă de tip caracter, de lungime maximă 100, care reprezintă adresa de email.
+website = variabilă de tip caracter, de lungime maximă 100, care reprezintă adresa site-ului oficial.
+
+Entitatea CALIBRARE_ECHIPAMENT are ca atribute:
+id_calibrare = variabilă de tip întreg, lungime maximă 5, identificator unic al calibrării. Reprezintă cheia primară a entității.
+data_calibrare = variabilă de tip dată calendaristică, care reprezintă ziua în care s-a efectuat calibrarea.
+rezultat = variabilă de tip text, de lungime maximă 100, care include eventuale observații asupra calibrării (ex. reușită, recalibrare necesară etc.).
+id_echipament = variabilă de tip întreg, lungime maximă 5, care face referire la echipamentul calibrat. Trebuie să corespundă unei valori a cheii primare din tabelul ECHIPAMENT.
+
+Relația EXPEDITIE_contine_CERCETATOR are ca atribute:
+id_expeditie = variabilă de tip întreg, care reprezintă codul expediției. Cheie externă către entitatea EXPEDITIE.
+id_cercetator = variabilă de tip întreg, care reprezintă codul cercetătorului. Cheie externă către entitatea CERCETATOR.
+rol = variabilă de tip caracter, de lungime maximă 50, care indică funcția cercetătorului în expediție (ex: „coordonator”, „specialist biodiversitate”).
+data_start = variabilă de tip dată calendaristică, care reprezintă data începerii participării cercetătorului în expediție.
+data_final = variabilă de tip dată calendaristică, care reprezintă data încheierii participării.
+
+
+Relația SPECIE_se_observa_in_HABITAT_in_cadrul_EXPEDITIE are ca atribute:
+id_specie = variabilă de tip întreg, care reprezintă codul speciei. Cheie externă către entitatea SPECIE.
+id_habitat = variabilă de tip întreg, care reprezintă codul habitatului. Cheie externă către entitatea HABITAT.
+id_expeditie = variabilă de tip întreg, care reprezintă codul expediției. Cheie externă către entitatea EXPEDITIE.
+numar_observatii = variabilă de tip întreg, care reprezintă numărul de observații ale speciei în habitatul respectiv în cadrul expediției.
+comentarii = variabilă de tip text, care conține observații suplimentare sau detalii relevante.
+
+Relația ACTIVITATE_UMANA_afecteza_ZONA_PROTEJATA are ca atribute:
+id_activitate = variabilă de tip întreg, care reprezintă codul activității. Cheie externă către entitatea ACTIVITATE_UMANA.
+id_zona = variabilă de tip întreg, care reprezintă codul zonei protejate. Cheie externă către entitatea ZONA_PROTEJATA.
+intensitate = variabilă de tip caracter, de lungime maximă 20, care indică gradul de impact (ex: „redus”, „mediu”, „mare”).
+data = variabilă de tip dată calendaristică, care reprezintă momentul în care s-a constatat impactul.
+descriere_impact = variabilă de tip text, care oferă detalii despre efectul activității asupra zonei.
+
+
+Relația ORGANIZATIE_colabreaza_la_EXPEDITIE are ca atribute:
+id_organizatie = variabilă de tip întreg, care reprezintă codul organizației. Cheie externă către entitatea ORGANIZATIE.
+id_expeditie = variabilă de tip întreg, care reprezintă codul expediției. Cheie externă către entitatea EXPEDITIE.
+rol = variabilă de tip caracter, de lungime maximă 50, care indică rolul organizației în cadrul expediției (ex: „finanțator”, „partener științific”).
+contributie = variabilă de tip caracter, de lungime maximă 100, care indică tipul contribuției (ex: logistică, echipamente, suport uman).
+
+Relația EXPEDITIE_utilizeaza_ECHIPAMENT are ca atribute:
+id_echipament = variabilă de tip întreg, care reprezintă codul echipamentului. Cheie externă către entitatea ECHIPAMENT.
+id_expeditie = variabilă de tip întreg, care reprezintă codul expediției. Cheie externă către entitatea EXPEDITIE.
+data_start = variabilă de tip dată calendaristică, care reprezintă data la care echipamentul a început să fie utilizat.
+data_final = variabilă de tip dată calendaristică, care reprezintă data la care utilizarea s-a încheiat.
+responsabil = variabilă de tip caracter, de lungime maximă 100, care indică persoana responsabilă pentru utilizarea echipamentului.
+
+
+EX8
+
+SPECIE(id_specie#, nume_stiintific, nume_comun, regn, categorie_protectie, descriere, data_adaugare)
+HABITAT(id_habitat#, nume, tip, adancime_medie, id_zona)
+ZONA_PROTEJATA(id_zona#, nume, tip, suprafata_kmp, tara)
+ACTIVITATE_UMANA(id_activitate#, nume, tip, descriere)
+EXPEDITIE(id_expeditie#, denumire, scop, data_start, data_final, zona_operare, finantator)
+CERCETATOR(id_cercetator#, nume, prenume, specializare, grad_stiintific, institutie, email)
+ECHIPAMENT(id_echipament#, nume, tip, producator, an_fabricatie, stare)
+CALIBRARE_ECHIPAMENT(id_calibrare#, data, tehnician, metoda, rezultat, id_echipament)
+PARAMETRU_MEDIU(id_parametru#, tip, valoare, data_masurare, id_expeditie)
+INCIDENT_POLUARE(id_incident#, tip_incident, descriere, data_incident, id_expeditie, id_interventie)
+INTERVENTIE(id_interventie#, data, durata_zile, responsabil, cost_estimat)
+INTERVENTIE_ECOLOGICA(id_interventie#, tip_actiune, materiale_folosite)
+INTERVENTIE_MEDICALA(id_interventie#, tip_tratament, specie_tratata, medic_responsabil)
+ORGANIZATIE(id_organizatie#, nume, tip, tara, email, website)
+UTILIZEAZA(id_echipament#, id_expeditie#, data_start, data_final, responsabil)
+COLABOREAZA(id_organizatie#, id_expeditie#, rol, contributie)
+OBSERVA(id_specie#, id_habitat#, id_expeditie#, numar_observatii, comentarii)
+AFECTEAZA(id_activitate#, id_zona#, intensitate, data, descriere_impact)
+CONTINE(id_expeditie#, id_cercetator#, rol, data_start, data_final)
+
+EX9
+
